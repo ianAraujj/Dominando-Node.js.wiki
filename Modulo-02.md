@@ -1,0 +1,219 @@
+## Nodemon & Sucrase
+* O Sucrase permite que agt possa usar 'imports' nos módulos da aplicação e 'export default'. Instalação do sucrase ```yarn add sucrase -D```.
+
+* Lembrando que o Nodemon é usado por causa do auto-reloading, para usá-lo junto com o Sucrase precisamos configurar nosso package.json. A ideia é que ele execute Nodemon, mas antes executar o Sucrase para que os 'imports' sejam bem interpretados. Vamos configurar um "scripts" dentro do package.json: 
+
+```
+  "scripts": {
+    "dev": "nodemon src/server.js"
+  },
+```
+
+* Depois criar um novo arquivo chamado ```nodemon.json```, aqui o sucrase é executado. 
+
+```
+{
+  "execMap": {
+    "js": "node -r sucrase/register"
+  }
+}
+```
+
+* Para executar: yarn dev
+
+## Sequelize & MVC:
+* O Sequelize é uma ORM, ou seja, é uma abstração do banco de dados usando a arquitetura MVC. Na arquitetura MVC, para as tabelas users e projects, os models seriam os arquivos ```users.js``` e ```projects.js```. O Sequelize permite que você use JS em vez de SQL.
+
+* Para criar um usuário, seria assim:
+```
+User.create({
+  name: 'Ian Luccas',
+  email: 'ianlucas2503@gmail.com'
+})
+```
+
+* Para buscar UM usuário:
+```
+User.findOne({
+  "where": {
+      name: 'Ian Luccas'
+  }
+})
+```
+
+* Outra coisa que temos que ter é as ```MIGRAÇÕES```, é necessário para que nossa base de dados fique conscistente. As migrações mantém a base de dados atualizadas entre todos os desenvolvedores do time e também no ambiente de produção. Uma migration já criada e repassada NÃO pode ser editada, ou seja, crie uma nova migration para realizar as alterações que vc precisa.
+
+* É possível desfazer uma migração se errarmos em algo enquanto tivermos desenvolvendo a feature, isso é possível graçar a operação de ROLLBACK ou DOWN como está explícito lá no arquivo migration.
+
+* Será utilizado a arquitetura MVC. O controller na verdade é uma classe que retorna um JSON sendo que um controller não pode chamar outro controller ou ele mesmo. Cada model tem o seu controller.
+
+* Um novo controller pode ter no máximo 5 métodos:
+
+```index()```: listagem
+
+```show()```: exibir um único item
+
+```store()```: cadastrar
+
+```update()```: alterar
+
+```delete()```: deletar
+
+## Padronização do Código
+* ESLint, Prettier & EditorConfig
+
+## Configuração do Sequelize
+* Estrutura de Pastas:
+```
+├───app
+│   ├───controllers
+│   └───models
+├───config
+|----------database.js
+└───database
+    └───migrations
+```
+
+* Ìnstalar o ```yarn add sequelize``` e também ```yarn add sequelize-cli -D```. O CLI vai facilitar na criação de migrations e outros comandos no terminal. 
+
+* Criar um arquivo no diretório principal: ```.sequelizerc``` e mudá-lo para a linguagem de JS. Esse arquivo vai ser responsável por exportar todos os arquivos de configuração que criamos acima.
+
+```
+const {resolve} = require('path');
+
+module.exports = {
+  config: resolve(__dirname, 'src', 'config', 'database.js'),
+  'models-path': resolve(__dirname, 'src', 'app', 'models'),
+  'migrations-path': resolve(__dirname, 'src', 'database', 'migrations'),
+  'seeders-path': resolve(__dirname, 'src', 'database', 'seeds')
+}
+```
+
+* No arquivo ```database.js```, temos:
+
+```
+module.exports = {
+  dialect: 'postgres',
+  host: 'localhost',
+  username: 'postgre',
+  password: 'postgre',
+  database: 'postgres',
+  define: {
+    timestamps: true,
+    underscored: true,
+    underscoredAll: true
+  }
+}
+```
+No caso do 'postgres', nós temos que instalar a depedência ``` yarn add pg pg-hstore```. Sendo o 'timestamps' responsável por criar em cada registro uma informação para a data da adição e a data da última modificação. O 'underscored' é usado para definir o nome das tabelas e colunas, seguindo o padrão: 'data_de_nascimento', com caixa baixa e usando underline.
+
+## Criando as migrations
+Podemos usar o cli do sequelize em que instalamos pra nos ajudar a criar nossas migrations.
+
+* Criando uma migration: yarn sequelize migration:create --name=create-users
+
+* Adicionando a migration: yarn sequelize db:migrate
+
+* Removendo uma migration: yarn sequelize db:migrate:undo
+
+* Removendo todas as migrations: yarn sequelize db:migrate:undo:all
+
+```
+'use strict';
+
+module.exports = {
+  up: (queryInterface, Sequelize) => {
+    return queryInterface.createTable('users',
+      {
+        id: {
+          type: Sequelize.INTEGER,
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true
+        },
+        name: {
+          type: Sequelize.STRING,
+          allowNull: false,
+        },
+        email: {
+          type: Sequelize.STRING,
+          allowNull: false,
+          unique: true
+        },
+        password_hash: {
+          type: Sequelize.STRING,
+          allowNull: false,
+        },
+        provider:{
+          type: Sequelize.BOOLEAN,
+          allowNull: false,
+          defaultValue: false
+        },
+        created_at:{
+          type: Sequelize.DATE,
+          allowNull: false
+        },
+        updated_at:{
+          type: Sequelize.DATE,
+          allowNull: false
+        }
+      }
+    );
+  },
+
+  down: (queryInterface) => {
+    return queryInterface.dropTable('users');
+
+  }
+};
+
+```
+
+* Depois disso, crie o Model User. Vale lembrar que ainda não temos uma conexão com o BD. Para criar o Model User, temos que receber por parâmetro um 'sequelize', ou seja, uma conexão. Essa conexão será criada em ```index.js``` dentro da pasta migrations. Depois disso, esse arquivo com as conexões precisa ser chamado em algum lugar, isso acontece no arquivo ```app.js```
+
+* Para usar os Models nas rotas é o seguinte: vc importa o Model e depois vc define a função da rota como assíncrona (async), com isso é possível usar o 'await'. 
+
+## Feature
+* Para uma funcionalidade (Cadastro de Usuário, por ex) podemos criar um controller para administrá-la.
+
+```
+import User from '../models/User';
+
+class UserController {
+  async store(req, res){
+    const email_exist = await User.findOne({where:{ email: req.body.email}});
+
+    if(email_exist){
+      return res.status(400).json({
+        ERROR: "e-mail already exists"
+      });
+    }
+
+    const {id, name, email, provider} = await User.create(req.body);
+
+    return res.json({
+      id: id,
+      name: name,
+      email: email,
+      provider: provider
+    });
+  }
+}
+
+export default new UserController();
+```
+
+* Após isso, é só chamr o controller nas rotas:
+
+```
+import Router from 'express';
+import UserController from './app/controllers/UserController';
+
+const routes = new Router();
+
+
+routes.post('/users', UserController.store);
+
+export default routes;
+```
+
