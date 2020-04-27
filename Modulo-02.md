@@ -203,7 +203,7 @@ class UserController {
 export default new UserController();
 ```
 
-* Após isso, é só chamr o controller nas rotas:
+* Após isso, é só chamar o controller nas rotas:
 
 ```
 import Router from 'express';
