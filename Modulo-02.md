@@ -295,4 +295,15 @@ export default new SessionsController();
 
 ## Middleware de Autenticação
 
-É possível adicionar um Middleware global dentro das rotas no arquivo routes.js. Esse middleware só irá permitir o acesso a determinadas rotas se o usuário possuir um token de autenticação válido. Com isso, o usuário precisa enviar o seu token em TODAS as suas requisições. O token pode ser enviado dentro da parte de "Authorization" do Postman.
+É possível adicionar um Middleware global dentro das rotas no arquivo routes.js. Esse middleware só irá permitir o acesso a determinadas rotas se o usuário possuir um token de autenticação válido. Com isso, o usuário precisa enviar o seu token em TODAS as suas requisições. O token pode ser enviado dentro da parte de "Authorization" do Postman ou então na parte do próprio cabeçalho.
+
+```
+routes.post('/users', UserController.store);
+routes.post('/sessions', SessionsController.store);
+
+// - Agora eu vou adicionar um Middleware Global. Ele será válido para todas as 
+// rotas ABAIXO dele
+
+routes.use(Auth);
+routes.put('/users', UserController.update);
+```
