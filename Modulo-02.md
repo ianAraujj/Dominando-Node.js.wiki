@@ -95,15 +95,15 @@ module.exports = {
 module.exports = {
   dialect: 'postgres',
   host: 'localhost',
-  username: 'postgre',
+  username: 'postgres',
   password: 'postgre',
-  database: 'postgres',
+  database: 'gobarber',
   define: {
     timestamps: true,
     underscored: true,
     underscoredAll: true
-  }
-}
+  },
+};
 ```
 No caso do 'postgres', nós temos que instalar a depedência ``` yarn add pg pg-hstore```. Sendo o 'timestamps' responsável por criar em cada registro uma informação para a data da adição e a data da última modificação. O 'underscored' é usado para definir o nome das tabelas e colunas, seguindo o padrão: 'data_de_nascimento', com caixa baixa e usando underline.
 
