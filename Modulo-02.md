@@ -226,3 +226,13 @@ password: Sequelize.VIRTUAL
 ```
 
 Para fazer a criptografia antes de salvar os dados, vamos usar um 'Hook' do próprio Sequelize. Esses Hooks permitem agt adicionar trechos de códigos baseados em alguma ação. 
+
+```
+    /*todos os usuários antes de serem salvos, irão passar por aqui*/
+    this.addHook('beforeSave', async (user) =>{
+      
+      if(user.password){
+        user.password_hash = await bcrypt.hash(user.password, 8);
+      }
+    })
+```
