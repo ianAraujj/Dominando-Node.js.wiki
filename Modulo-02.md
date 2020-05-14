@@ -236,3 +236,7 @@ Para fazer a criptografia antes de salvar os dados, vamos usar um 'Hook' do pró
       }
     })
 ```
+
+## JWT
+
+Json Web Token, uma autenticação que não é a tradicional feita pelo modelo MVC em que é feita por sessão. 
