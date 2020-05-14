@@ -244,3 +244,51 @@ Json Web Token, uma autenticação que não é a tradicional feita pelo modelo M
 ![JWT](https://user-images.githubusercontent.com/53804505/81928368-8621b380-95bb-11ea-8b5d-d9d387666428.PNG)
 
 Dependência: ```yarn add jsonwebtoken```. Eu importo o jwt dentro do 'SessionsController.js', é aqui que vamos controlar a parte de sessão do usuário. Vc pode criar um arquivo 'authConfig' para definir as configurações JWT do seu token.
+
+```
+import jwt from 'jsonwebtoken';
+
+import User from '../models/User';
+import authConfig from '../../config/authConfig';
+
+class SessionsController{
+  async store(req, res){
+
+    const {email, password} = req.body;
+
+    const user = await User.findOne({where: {email}});
+
+    if(!user){
+      // Erro 401 quer dizer erro de permissão
+      return res.status(401).json({ERROR: "User not found"});
+    }
+
+    if(!(await user.checkHash(password))){
+      return res.status(401).json({ERROR: "Password does not match"});
+    }
+
+    
+    const {id, name } = user;
+
+    return res.status(200).json({
+      user: {
+        id,
+        name,
+        email
+      },
+      token: jwt.sign( {id} , authConfig.string_gobarber, {
+        expiresIn: authConfig.expiresIn 
+      })
+    });
+
+    // -  O primeiro parâmetro do método sign é o payload
+    // - O segundo parâmetro é uma string único só para sua aplicação. O site do 
+    // md5online pode ser usado.
+    // - O terceiro parâmetro é para as configurações do token, dizer por ex 
+    // quanto tempo esse token é válido
+
+  }
+}
+
+export default new SessionsController();
+```
