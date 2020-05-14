@@ -307,3 +307,7 @@ routes.post('/sessions', SessionsController.store);
 routes.use(Auth);
 routes.put('/users', UserController.update);
 ```
+
+## Validando dados de Entrada
+
+Como se fosse o 'form' lá do Django. Para validação, tem uma biblioteca de schema valition chamada: ```yarn add yup```
