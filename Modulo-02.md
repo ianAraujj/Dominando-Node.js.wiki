@@ -217,3 +217,12 @@ routes.post('/users', UserController.store);
 export default routes;
 ```
 
+## Hash de senhas
+
+O que vai acontecer é que o usuário vai enviar a sua senha na requisição (sem criptografia). Dependência: ```yarn add bcryptjs```. Vale lembrar que os campos dentro do MODEL não reflete exatamente os campos que nós temos no Banco de Dados. Com isso, vamos criar um novo campo no MODEL USER chamado 'password'. Eu recebo essa password e utilizo uma criptografia para gerar uma password_hash.
+
+```
+password: Sequelize.VIRTUAL
+```
+
+Para fazer a criptografia antes de salvar os dados, vamos usar um 'Hook' do próprio Sequelize. Esses Hooks permitem agt adicionar trechos de códigos baseados em alguma ação. 
