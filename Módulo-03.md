@@ -154,3 +154,42 @@ Quando vc tem mais de um relacionamento para a mesma tabela dentro do Model, vc 
     })
   }
 ```
+
+O 'SET NULL' quer dizer que se o Usuário for deletado, o campo de referenciamento fica nulo. Isso é melhor do que CASCADE, pois vc mantém um histórico.
+```
+    return queryInterface.createTable('agendamentos', { 
+      id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true
+      },
+      date: {
+        type: Sequelize.DATE,
+        allowNull: false,
+      },
+      id_user:{
+        type: Sequelize.INTEGER,
+        references: {model: 'users', key:'id'},
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+      },
+      id_provider:{
+        type: Sequelize.INTEGER,
+        references: {model: 'users', key:'id'},
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+      },
+      canceled_at: {
+        type: Sequelize.DATE
+      },
+      created_at:{
+        type: Sequelize.DATE,
+        allowNull: false
+      },
+      updated_at:{
+        type: Sequelize.DATE,
+        allowNull: false
+      }
+    });
+```
