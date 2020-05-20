@@ -80,4 +80,4 @@ No Index, fica:
       .map(model => model.associate && model.associate(this.connection.models));
 ```
 
-O interessante é que na rota eu não atualizo o usuário se o id_avatar informado não tiver na base de dados, isso é feito automaticamente. Se o id_avatar da requisição for '20', mas não há nenhuma Model File cujo id é 20, então a atualização do usuário não ocorre.
+O interessante é que na rota eu não atualizo o usuário se o id_avatar informado não tiver na base de dados, isso é feito automaticamente. Se o id_avatar da requisição for '20', mas não há nenhum Model File cujo id é 20, então a atualização do usuário não ocorre.
