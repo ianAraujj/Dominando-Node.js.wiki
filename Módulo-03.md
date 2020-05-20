@@ -135,3 +135,22 @@ Mas antes, precisamos dizer para o express em que rota vamos fornecer esses arqu
     this.server.use('/files', express.static(path.resolve(__dirname, '..', 'temp', 'uploads')))
   }
 ```
+
+## Mais sobre migration
+
+Quando vc tem mais de um relacionamento para a mesma tabela dentro do Model, vc tem que usar o 'as', como:
+
+```
+  static associate(models){
+    
+    this.belongsTo(models.User, {
+      foreignKey: 'id_user',
+      as: 'user'
+    });
+
+    this.belongsTo(models.User, {
+      foreignKey: 'id_provider',
+      as: 'provider'
+    })
+  }
+```
