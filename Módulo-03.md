@@ -10,7 +10,8 @@ Na hora de um cadastro por exemplo, além das informações, o usuário também 
 
 Organização: crie uma pasta específica para receber as imagens. Também vamos criar um arquivo dentro da pasta 'config' para definir as configurações do multer. Por último, precisamos definir uma rota para receber essas imagens.
 
-`import multer from 'multer';
+```
+import multer from 'multer';
 import crypto from 'crypto';
 import {extname, resolve} from 'path';
 
@@ -30,5 +31,4 @@ export default {
     }
   })
 };
-
-`
+```
