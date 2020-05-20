@@ -32,3 +32,52 @@ export default {
   })
 };
 ```
+
+Depois, vc pode colocar toda a lógica das rotas dentro do 'FileController'. Após isso, precisamos criar uma tabela no banco de dados para guardar as referências para as imagens. Fluxo: Criar a migração -> executar a migração -> criar o Model -> Adicionar o Model no index. Com isso, as referências para o avatar vão estar sendo salvas no Banco de Dados, no entanto, ainda falta o relacionamento entre a tabela 'users' e a tabela 'files'. Lembrando que não podemos modificar uma migration, as migratiosn são como linhas do tempo. A melhor maneira de fazer isso é criar outra migration. A nova migration vai ser um pouco diferente, ela vai apenas adicionar um novo campo para a tabela 'users'.
+
+```
+'use strict';
+
+module.exports = {
+  up: (queryInterface, Sequelize) => {
+    return queryInterface.addColumn(
+      'users', 
+      'id_avatar',
+      {
+        type: Sequelize.INTEGER,
+        references: {model: 'files', key:'id'},
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+        allowNull: true
+      }
+    )
+  },
+
+  down: queryInterface => {
+    return queryInterface.removeColumn('users', 'id_avatar');
+  }
+};
+
+```
+
+Agora, para atualizar o usuário, no corpo da requisição, precisamos mandar o 'id_avatar'. No entanto, o model user não tem essa campo. A parte mais complicada que eu achei foi essa, para definir esse relacionamento dentro do Model e também fazer um paranauê lá no index.
+
+No Model User, fazemos isso:
+
+```
+  static associate(models){
+    this.belongsTo(models.File, {
+      foreignKey: 'id_avatar'
+    });
+  }
+```
+
+No Index, fica: 
+
+```
+    models
+      .map(model => model.init(this.connection))
+      .map(model => model.associate && model.associate(this.connection.models));
+```
+
+O interessante, é que na rota, eu não atualizo o usuário se o id_avatar informado não tiver na base de dados, isso é feito automaticamente.
