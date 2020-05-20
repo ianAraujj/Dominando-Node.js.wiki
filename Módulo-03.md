@@ -81,3 +81,57 @@ No Index, fica:
 ```
 
 O interessante é que na rota eu não atualizo o usuário se o id_avatar informado não tiver na base de dados, isso é feito automaticamente. Se o id_avatar da requisição for '20', mas não há nenhum Model File cujo id é 20, então a atualização do usuário não ocorre.
+
+## Um pouco mais sobre os Models
+
+```
+    const providers = await User.findAll({
+      where: {
+        provider: true
+      },
+      attributes: ['id', 'name', 'email', 'id_avatar'],
+      include: [{
+        model: File,
+        attributes: ['name', 'path'],
+      }]
+    });
+```
+
+Depois você pode ver como faz para renomear os atributos.
+
+## Servindo arquivos estáticos
+
+No model fica:
+
+```
+  static init(sequelize) {
+    super.init(
+      {
+        name: Sequelize.STRING,
+        path: Sequelize.STRING,
+        url: {
+          type: Sequelize.VIRTUAL,
+          get() {
+            return `http://localhost:3333/files/${this.path}`;
+          }
+        }
+      },
+      {
+        sequelize,
+      }
+    )
+
+
+    return this;
+  }
+```
+
+Mas antes, precisamos dizer para o express em que rota vamos fornecer esses arquivos estáticos. Em app.js, devemos colocar:
+
+```
+  middlewares(){
+    this.server.use(express.json());
+
+    this.server.use('/files', express.static(path.resolve(__dirname, '..', 'temp', 'uploads')))
+  }
+```
